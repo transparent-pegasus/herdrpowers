@@ -17,8 +17,8 @@ roles:
         model: GPT-6.2-Astra
         effort: max
     - agy:
-        model: Gemini 4 Neon
-        effort: XHigh
+        model: Gemini 4 Carbon
+        effort: High
   generalist:
     agy:
       model: Gemini 4 Hydrogen
