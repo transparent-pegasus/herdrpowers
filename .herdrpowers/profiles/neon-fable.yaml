@@ -14,7 +14,7 @@ roles:
   coder: any
   reviewers:
     - codex:
-        model: GPT-6.2-Astra
+        model: GPT-6.3-Astra
         effort: max
     - agy:
         model: Gemini 4 Carbon
