@@ -26,7 +26,8 @@ Derived from superpowers-extended
 (https://github.com/transparent-pegasus/superpowers-extended), Copyright
 transparent-pegasus, which tracks Superpowers (https://github.com/obra/superpowers),
 Copyright (c) 2025 Jesse Vincent and contributors. The MIT License applies to
-this material. Modified:
+this material. This distribution also incorporates changes directly from
+Superpowers v7.1.0 (commit 522986d) under that license. Modified:
 in-process subagent dispatch replaced with herdr pane delegation; the
 test-engineer and code-reviewer agent personas and their request/receive skills
 removed; workflow commands restructured around the orchestration skill.

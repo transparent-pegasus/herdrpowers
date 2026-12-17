@@ -25,6 +25,10 @@ Read `orchestration` and its [profiles contract](../orchestration/references/pro
 - Before refactoring (baseline check)
 - After fixing a complex bug
 
+During plan execution, use the executor's configured task reviews and its final
+whole-branch gate. The executor's task review covers the task's scope and
+quality. One whole-branch review covers integration.
+
 ## How to Request
 
 **1. Record the range and build the diff package:**

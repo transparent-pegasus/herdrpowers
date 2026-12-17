@@ -146,9 +146,10 @@ digraph process {
 ## Setup
 
 Ensure the work happens in an isolated workspace: use using-git-worktrees
-to create one or verify the existing one. Never start implementation on
-`<BASE_BRANCH>` (or main/master) without your human partner's explicit
-consent.
+to create one or verify the existing one. Check the active branch before editing. On
+`<BASE_BRANCH>`, `main`, or `master`, create the plan's branch before
+implementation unless the user explicitly authorized work on that branch.
+If a worktree is unavailable, use a branch in the current checkout.
 
 Conversation memory does not survive compaction. An inline executor that
 loses its place re-implements tasks whose commits already exist — the same
@@ -252,7 +253,7 @@ in this session — not inferred from the diff looking right:
 - Every test the brief names exists and ran in this task, and you read
   the output.
 - The final test run for the task passed — `task-done` is that run, and
-  it writes the command and result into the ledger line.
+  it writes the command, exit status, output summary, and log filename into the ledger line.
 - Every `Expected:` line in the brief was compared against real output.
 - Every deviation from the brief has a `Ruling:` line in the ledger.
 

@@ -43,6 +43,16 @@ This determines which menu to show and how cleanup works:
 | `GIT_DIR != GIT_COMMON`, named branch | Standard 4 options | Provenance-based (see Step 6) |
 | `GIT_DIR != GIT_COMMON`, detached HEAD | Reduced 3 options (no local merge) | Externally managed — leave in place |
 
+In a linked worktree, list uncommitted files and ignored workflow data that
+would be removed with the worktree. Keep the list for Step 6.
+
+```bash
+git -C "$WORKTREE_PATH" status --porcelain -uall
+find "$WORKTREE_PATH/.herdrpowers/pdd" "$WORKTREE_PATH/.superpowers/brainstorm" -mindepth 1 -maxdepth 1 -type d -print 2>/dev/null || true
+```
+
+Integration can proceed while the user decides what to do with those files.
+
 ## Step 3: Determine Base Branch
 
 `<BASE_BRANCH>` comes from the repository's `Herdrpowers Configuration` section.
@@ -145,6 +155,9 @@ repo's PR template and conventions if present, and report the URL to the user.
 
 Keep the worktree — the user iterates on PR feedback there.
 
+When a plan executor reports deferred items, include them in the pull
+request description under **Deferred items**.
+
 ### Option 3: Push Only
 
 ```bash
@@ -204,18 +217,20 @@ defaulting to `.worktrees/` when absent.
 that shared directory:** we own cleanup. A legacy `.worktrees/` or `worktrees/`
 path created by this task before the setting existed is also eligible.
 The parent directory alone does not authorize removing another task's or a
-native tool's worktree:
+native tool's worktree.
+
+Repeat both Step 2 checks immediately before removal. If they return no paths,
+remove the worktree using the recorded path.
 
 ```bash
 git worktree remove "$WORKTREE_PATH"
 git worktree prune  # Self-healing: clean up any stale registrations
 ```
 
-**If removal is refused** (`contains modified or untracked files`): the worktree holds files that exist nowhere else — uncommitted plans, notes, or scratch work. Never `--force` on your own initiative. Show the user what is at stake and ask:
-
-```bash
-git -C "$WORKTREE_PATH" status --porcelain -uall
-```
+If either check lists paths or Git refuses removal because of modified or
+untracked files, leave the files and workspace in place. Show the user the
+paths before taking any action on them. Authorization to clean up the
+worktree does not by itself authorize deleting those paths.
 
 ```
 Worktree removal refused — these files were never committed:
@@ -225,11 +240,12 @@ Worktree removal refused — these files were never committed:
 1. Commit them to <branch> before cleanup
 2. Move them into <main repo root>
 3. Delete them (unrecoverable)
-
-Which?
+4. Keep the worktree as-is
 ```
 
-Carry out the choice, then remove the worktree.
+Apply the choice the user makes for those paths. Preserve the worktree if
+they do not choose. Ignored workflow scratch can be moved, kept, or deleted
+with permission. Do not force-add it. Recheck both listings before removal.
 
 **Otherwise:** The host environment owns this workspace — leave it in
 place. If your platform provides a workspace-exit tool, use it.

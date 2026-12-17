@@ -20,7 +20,7 @@ transports, live model/effort evidence, self-review, and lifecycle actions.
 The agent reads the existing project and supplied context first, draws out what remains unclear, and plays its understanding back for you to correct. It presents the viable approaches and a recommendation before you choose one and it sizes the work. No implementation code is written at this stage.
 
 - **Purpose**: Define the feature's intent, goals, non-goals, and constraints, and which parts of the how you want to decide.
-- **Outcome**: An approved design at `<DESIGN_DOC_PATH_PATTERN>` (not committed), including the approaches considered and the choice. A small change gets a short document sent directly to you; a project gets the full document and a builder check first: readers routed as the `plan-review` gate list what they would still need to ask to build it. The next step is planning, except when you explicitly chose `/quick`, which keeps its plan omission. Quick, fully specified tasks and an explicit opt-out still follow the calling workflow.
+- **Outcome**: An approved design at `<DESIGN_DOC_PATH_PATTERN>` records the options considered and the chosen approach. A project gets a full document and a builder check through the configured `plan-review` gate. `/quick` also accepts approval of the complete proposed edits for a small fix and allows a new standalone one-file tool with obvious defaults to proceed to workspace isolation.
 - **Skill**: `brainstorming`. **Routes**: resolved `plan-and-design`; the builder check follows `plan-review`.
 
 ---
@@ -126,4 +126,4 @@ The agent is autonomous within a phase but not independent across phases. You:
 - **Provide context**: Answer clarifying questions before the agent proceeds.
 - **Confirm success**: Validate that the implementation meets your expectations before merging.
 
-Every workflow (`/full_cycle`, `/strict_full_cycle`, `/plan`, `/execute`, `/execute_parallel`, `/quick`) blocks for user confirmation between phases. That is by design.
+Workflows use the confirmation points listed in their steps. In `/quick`, the standalone one-file tool exception applies to design approval in the brainstorming phase.

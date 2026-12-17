@@ -6,6 +6,14 @@ target repository. Resolve them before invoking a script.
 
 ## Final Review
 
+Before packaging the branch or skipping a disabled review gate, read the plan
+sections after its last task and execute every closing check the plan specifies.
+Compare actual output with each `Expected:` line and fix any failure before
+proceeding. Plan-authoring notes are not execution steps. If the task removed
+the plan file, use the approved plan from its recorded location in Git history
+or the saved handoff. If a required closing check cannot be recovered,
+report verification as incomplete and hold integration.
+
 Skipped when `assignments.final-branch-review` is disabled — inside a
 workflow, the gate is the workflow's. Write `Final review: disabled by
 configuration` to the ledger, go straight to Finish, and say the branch is

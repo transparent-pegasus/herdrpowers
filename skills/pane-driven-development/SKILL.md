@@ -88,8 +88,10 @@ point of use; after compaction, read them from disk again.
 ## Setup
 
 Ensure the work happens in an isolated workspace: use `using-git-worktrees` to
-create one or verify the existing one. Never start implementation on
-`<BASE_BRANCH>` (or main/master) without your human partner's explicit consent.
+create one or verify the existing one. Check the active branch before editing. On
+`<BASE_BRANCH>`, `main`, or `master`, create the plan's branch before
+implementation unless the user explicitly authorized work on that branch.
+If a worktree is unavailable, use a branch in the current checkout.
 
 Conversation memory does not survive compaction. In real sessions,
 orchestrators that lost their place have re-delegated entire completed task
@@ -220,6 +222,8 @@ the review has open Critical/Important issues that are neither fixed nor
 parked-with-ruling at the cap.
 
 ## Final Review
+
+Run the plan's closing checks as directed in the final-review reference.
 
 When every task is complete, read
 [references/final-review.md](references/final-review.md). It covers the

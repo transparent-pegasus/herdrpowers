@@ -1,0 +1,2 @@
+# Keep shell helpers, including extensionless scripts, usable in WSL.
+* text=auto eol=lf

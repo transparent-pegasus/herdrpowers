@@ -61,7 +61,7 @@ Use when: the approved plan has tasks that truly can be implemented in parallel 
 
 ### `/quick`
 
-A shortened cycle for small-scoped changes. Keeps brainstorming, workspace isolation off `<BASE_BRANCH>`, documentation impact review, TDD, documentation update, verification, the configured final-review gate, and integration handoff. Brainstorming saves a short design at `<DESIGN_DOC_PATH_PATTERN>` (not committed), sent directly to the user without a builder check. The separate plan and its review remain omitted; small scope does not override assignment modes.
+A shortened cycle for small-scoped changes. It runs brainstorming, workspace isolation off `<BASE_BRANCH>`, documentation impact review, TDD, documentation update, verification, the configured final-review gate, and integration handoff. Approval of a fix shown in full serves as design approval. A new standalone one-file tool with obvious defaults proceeds to workspace isolation. Other small changes use a short, uncommitted design at `<DESIGN_DOC_PATH_PATTERN>`. The separate plan and its review are omitted.
 
 Use when: the change is small enough to land without a separate written plan. If scope grows, stop and switch to `/full_cycle`.
 

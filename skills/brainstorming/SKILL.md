@@ -24,9 +24,20 @@ hundred decisions they never mention the way they would have made them.
 Before you reply, ask yourself: what do I know about what they want, and
 why?
 
-- **Everything that matters is in the request** ("make the icon cornflower
-  blue"). This is a quick, clear task. Do it, and say what you did.
+- **The request already authorizes the exact change** ("make the icon
+  cornflower blue"). Carry it out and report the result.
+- **A new, standalone tool fits in one file and any missing detail has an
+  obvious default.** Build it and report the defaults you chose.
+- **The whole small fix fits in a message.** Show every proposed edit,
+  explain the approach, and get approval of the edits. Implement them with
+  tests first where there is behavior to test. This path needs neither a
+  design document nor a separate plan.
 - **Something non-trivial is missing.** Start the conversation.
+
+An explicitly selected workflow keeps its routing and gates. `/quick`
+uses the two exceptions at its brainstorming step, then proceeds through
+its remaining steps. A workflow that expressly requires a design or plan
+still produces that artifact.
 
 For work that needs this conversation, before implementing you must, in order:
 
@@ -71,11 +82,10 @@ Move the work forward, with one of these:
   has to be built, like a constraint, a conflict, or a cheaper path, say
   so plainly. How to build it comes later, once you understand what they
   want (see Lay out the approaches). End with one line inviting
-  corrections. Then, if they haven't told you why they want it, even if
-  you can guess, ask about that: one open question in their own terms,
-  with nothing to pick from. If they have told you, and their request
-  and the project leave open something whose answer would change what
-  gets built, ask about the one that would change it most; when its
+  corrections. When the request or project makes their reason clear,
+  state what you think it is and let them correct you. Ask one open
+  question in their terms when the reason remains unclear. Then ask only
+  about an open decision that would change what gets built. When its
   choices can be named, sketch each concretely, with what it trades off
   and which you'd pick. If nothing like that is open, there's one
   sensible way: end with the short design itself (the approach, a line on
@@ -83,8 +93,9 @@ Move the work forward, with one of these:
   to approve it. Their approval covers the approach and the design: write
   the short design doc as approved and go on to step 4.
   Specs are often incomplete, so confirm before you build on one.
-- **They haven't:** one open question, in their own terms, about the
-  biggest thing their request leaves unsettled. Say why you're asking:
+- **They haven't:** use the project context to turn a loose request into
+  specific decisions. Ask only for the one or two facts the user has and
+  the design depends on. Say why you're asking:
   what the answer would change about what you build. For "a website for
   my bakery": "If it's mostly for people deciding whether to stop by,
   I'd lead with hours and what's in the case today; taking orders is a
@@ -95,12 +106,12 @@ brainstorming:
 
 - **They asked for it** (by name, by invoking it, or by asking for a
   design discussion): end there. They want this conversation.
-- **They didn't:** they may not want a conversation at all. End with a
-  light, one-line offer to just get going instead, like
-  "Or if you'd rather I just dive in, say so." If they take you up on
-  it, this skill is done: state any significant how-it-gets-made choice
-  (platform, language, medium) in one plain line, then do what they
-  asked through the normal workflow.
+- **They didn't:** after the question, offer the concrete design you
+  would build and ask whether they want to take it as a whole. Describe
+  what they would see and do and the rules that matter in up to 300 words.
+  If they approve, record that design and continue with the applicable
+  workflow. If they ask you to skip the questions, state significant
+  implementation choices and proceed through that workflow.
 
 That's the whole message.
 
@@ -221,6 +232,8 @@ how big the work is in plain words. They can override it.
 
 | Size | The design doc |
 |------|----------------|
+| A fix shown in full | The approved edits serve as the design |
+| A standalone one-file tool with obvious defaults | No design document |
 | A small change | a short one: what you already covered together, written down |
 | A project | the full written design (below) |
 
@@ -230,8 +243,8 @@ they picked, and why. They pick in the conversation, before you write
 the doc.
 
 The calling workflow keeps its own steps: a task routed by `orchestration`
-stays routed. `/quick` keeps the short design but omits the separate plan
-and its review; a project exceeds its scope and must be offered `/full_cycle`.
+stays routed. `/quick` omits the separate plan and its review. Use its
+brainstorming exceptions when eligible. Offer `/full_cycle` for a project.
 
 If it grows mid-task, stop, say so, and step up a size.
 
@@ -298,21 +311,23 @@ the user the document reaches them unchecked; a disabled gate is never
 replaced by your own read.
 
 <HARD-GATE>
-Nothing gets built until the user approves the design doc:
-the short one for a small change, the full one for a project.
+Wait for the user's approval of the short design for a small change, the
+full design for a project, or the exact edits for a proposed fix shown in
+full. An exact change already authorized by the request and a standalone
+one-file tool with obvious defaults need no separate design approval.
+Both still follow the calling workflow's gates.
 Building includes writing product code, scaffolding, installing
 dependencies, creating projects, and invoking an implementation skill.
 Reading and exploring are fine.
 
-Two exceptions. If they opted out of the questions, the skill is done
-and the gate goes with it. A spike they said yes to may be built; it
+An explicit opt-out ends this design gate. A spike they said yes to may be built; it
 stays labeled throwaway, and keeping what it produced is a new request
 that comes back through this gate.
 
-After the design doc is approved, the next step is the plan: invoke
-writing-plans. When the user explicitly chose `/quick`, continue at its
-workspace-isolation step instead; that workflow intentionally omits the
-separate plan and its review.
+After a design document is approved, invoke writing-plans when the
+workflow calls for a plan. If the user chose `/quick`, continue to workspace
+isolation. For an eligible exception outside an explicit workflow, continue
+without writing-plans.
 </HARD-GATE>
 
 ## Red Flags

@@ -4,7 +4,7 @@ description: Interactive workflow for a shortened development cycle from brainst
 
 # /quick Workflow
 
-This command runs a shortened development cycle for small-scoped changes in this repository. It keeps the `/full_cycle` flow's brainstorming, workspace isolation, documentation, implementation, verification, review, and integration phases while omitting the separate plan creation and its review. Follow these steps and require explicit user confirmation before advancing to the next stage.
+This command runs a shortened development cycle for small-scoped changes in this repository. It keeps the `/full_cycle` flow's brainstorming, workspace isolation, documentation, implementation, verification, review, and integration phases while omitting the separate plan creation and its review. Follow the confirmation points in each step.
 
 ## Deliverable Saves
 
@@ -37,13 +37,19 @@ Routing comes from `assignments:` and effective targets. Without a profile, reta
 Read the specific `SKILL.md` for `brainstorming` and follow its context-first opening. Ask only what the existing project and supplied context leave open.
 Invoking this workflow is the user choosing its ceremony: say the size the brainstorming skill picks, but do not downgrade the workflow — its remaining steps run even for a quick, clear task, and even when the user skips the questions. A project requiring a full design is more than this workflow carries, because it has no plan step: say so and offer `/full_cycle` before continuing. If what they want is a spike (a throwaway build to learn from, not code to keep), say so and confirm with the user before continuing.
 Engage in a design and requirement gathering discussion without writing implementation code.
-For a small change, present the approaches and recommendation, let the user choose, and save a short design at `<DESIGN_DOC_PATH_PATTERN>` without committing it. The short design goes directly to the user without a builder check. Proceed to Step 2 after they approve it, or explicitly opt out of brainstorming. Because the user selected `/quick`, continue with workspace isolation instead of invoking `writing-plans`; the separate plan and its review remain omitted.
+Use the applicable brainstorming path:
+
+- **Fix shown in full:** Show every proposed edit and obtain approval of those edits. The approved edits serve as the design.
+- **New standalone one-file tool with obvious defaults:** Record the proposed defaults and proceed to workspace isolation without a design approval step.
+- **Other small change:** Present the approaches and recommendation. After the user chooses, save an uncommitted short design at `<DESIGN_DOC_PATH_PATTERN>` and ask them to approve it. The short design needs no builder check.
+
+Continue to Step 2 after the applicable path or an explicit opt-out from brainstorming. The workspace, implementation, verification, and integration steps still apply. The workflow omits the separate plan and its review.
 
 2. Workspace Isolation
 Inform the user that you will create an isolated workspace.
 Read and use the using-git-worktrees skill to set up a new branch and worktree (e.g., feature/xxx) based on `<BASE_BRANCH>`.
 Record the worktree's absolute path — the rest of this workflow runs there, and every delegation brief must carry it.
-Proceed to Step 3 after setup completes.
+Proceed to Step 3 after setup completes and the user confirms.
 
 3. Documentation Impact Review
 Gate: `assignments.documentation-impact-review`. When it is disabled, skip this step and name the skipped gate in the final report. Use the review route resolved above, including mandatory profile self-target subagents and the legacy no-profile fresh-subagent rule.
@@ -96,7 +102,7 @@ Do not assume merge. Execute only the chosen option, and delete the worktree onl
 - If the work expands beyond that scope, stop and switch to `/full_cycle`, or use `/plan` followed by `/execute`.
 - Branch from `<BASE_BRANCH>`, never from a branch the deploy flow does not expect.
 - Treat `<REPO_INSTRUCTION_FILES>`, the repository's build/test/deploy configuration, and the latest approved plan as the source of truth for repository-specific commands, environment variables, and deploy flows.
-- Block and require user confirmation at the end of every step. Do not proceed autonomously through the whole cycle.
+- Follow the confirmation points in each step, including the standalone-tool exception in Step 1.
 - Separate delegated reviews require reset; profile owner-session modes permit honestly reported self-review, while self-target `delegate` requires fresh subagents. Preserve the no-profile independence path.
 - Name in the final report the branch and the worktree's absolute path, every role that fell back to a substitute agent, and every non-default assignment or mode and every disabled review from `.herdrpowers/config.yaml`.
 - If tests fail or errors occur, pause and use the `systematic-debugging` skill.

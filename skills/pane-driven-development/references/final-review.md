@@ -6,6 +6,14 @@ target repository. Resolve them before invoking a script.
 
 ## Final Review
 
+Before packaging the branch or skipping a disabled review gate, read the plan
+sections after its last task and execute every closing check the plan specifies.
+Compare actual output with each `Expected:` line and fix any failure before
+proceeding. Plan-authoring notes are not execution steps. If the task removed
+the plan file, use the approved plan from its recorded location in Git history
+or the saved handoff. If a required closing check cannot be recovered,
+report verification as incomplete and hold integration.
+
 Skipped when the calling workflow's `assignments.final-branch-review` gate is
 disabled; go straight to Finish and say the branch is unreviewed.
 
@@ -51,6 +59,10 @@ on your human partner's behalf reach them — they read it and rework whatever
 was got wrong. A ruling that dies with the workspace was a decision made in
 secret. It goes in the same report that names every assignment the repository
 changed and every disabled gate.
+
+List every deferred minor or parked finding in the final report before cleaning
+up the workspace. Include the findings in any resulting pull request's
+Deferred items section.
 
 When the final whole-branch review is clean and its fixes are merged,
 delete this plan's workspace (`rm -rf <workspace>`) — the git history is

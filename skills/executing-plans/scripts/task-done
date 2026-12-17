@@ -25,7 +25,7 @@ pdd="$(cd "$(dirname "$0")/../../pane-driven-development/scripts" && pwd)"
 # The repository the workspace and ledger belong to (see pdd-repo); BASE and
 # HEAD are read there, not in the bare cwd.
 repo=$("${BASH:-bash}" "$pdd/pdd-repo" --with-commit)
-git -C "$repo" rev-parse --verify --quiet "$base" >/dev/null || { echo "bad BASE: $base" >&2; exit 2; }
+git -C "$repo" rev-parse --verify --quiet "${base}^{commit}" >/dev/null || { echo "bad BASE: $base" >&2; exit 2; }
 
 dir=$("${BASH:-bash}" "$pdd/pdd-workspace" "$plan")
 log="$dir/task-${n}-tests.log"
@@ -52,8 +52,13 @@ fi
 
 # A passing command that prints nothing leaves grep with no match; under
 # pipefail that would abort here and silently drop the completion line.
-last=$(grep -v '^[[:space:]]*$' "$log" | tail -n 1) || last="(no output)"
+last=$(grep -v '^[[:space:]]*$' "$log" | tail -n 1 | tr -d '\r' || true)
+if [ -n "$last" ]; then
+  result="exit 0 — $last (log: task-${n}-tests.log)"
+else
+  result="exit 0 (no output), log: task-${n}-tests.log"
+fi
 [ -f "$ledger" ] || printf '# PDD ledger — plan: %s\n' "$plan" > "$ledger"
-line="Task $n: complete (commits $(git -C "$repo" rev-parse --short=7 "$base")..$(git -C "$repo" rev-parse --short=7 HEAD), tests: $cmd → $last)"
+line="Task $n: complete (commits $(git -C "$repo" rev-parse --short=7 "$base")..$(git -C "$repo" rev-parse --short=7 HEAD), tests: $cmd → $result)"
 printf '%s\n' "$line" >> "$ledger"
 echo "ledger: $line"

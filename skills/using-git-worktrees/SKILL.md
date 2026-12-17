@@ -21,6 +21,7 @@ Ensure work happens in an isolated workspace under the repository's shared workt
 GIT_DIR=$(cd "$(git rev-parse --git-dir)" 2>/dev/null && pwd -P)
 GIT_COMMON=$(cd "$(git rev-parse --git-common-dir)" 2>/dev/null && pwd -P)
 BRANCH=$(git branch --show-current)
+START_HEAD=$(git rev-parse --verify HEAD 2>/dev/null || echo unborn)
 ```
 
 **Submodule guard:** `GIT_DIR != GIT_COMMON` is also true inside git submodules. Before concluding "already in a worktree," verify you are not in a submodule:
@@ -69,7 +70,15 @@ Apply Safety Verification below before either creation mechanism. Already-isolat
 
 ### 1a. Native Worktree Tools (when they honor the directory)
 
-The user has asked for an isolated workspace (Step 0 consent). If a native tool such as `EnterWorktree`, `WorktreeCreate`, a `/worktree` command, or a `--worktree` flag can create it under the resolved `LOCATION`, use that tool and pass the directory explicitly, then continue at Step 1c.
+The user has asked for an isolated workspace (Step 0 consent). If a native tool such as `EnterWorktree`, `WorktreeCreate`, a `/worktree` command, or a `--worktree` flag can create it under the resolved `LOCATION`, pass the directory explicitly and the intended starting commit if supported. Then verify the new worktree before Step 1c.
+
+Before creating the worktree, record the intended starting commit. Use the
+declared base when the workflow says to branch from it. Use `START_HEAD`
+when the user wants the current checkout's commits carried into the new
+branch. In the path returned by the tool, compare its HEAD with that commit.
+If HEAD is behind, fast-forward to the intended commit. If the histories
+diverge or the fast-forward fails, ask which history to use before editing.
+Skip the ancestry check for an unborn starting branch.
 
 Native tools then own branch creation and cleanup. If their placement is fixed elsewhere, continue to Step 1b rather than silently changing the shared directory. Report which mechanism and absolute path you used.
 
@@ -79,7 +88,9 @@ Use this when no native tool can honor the shared directory. Create the worktree
 
 #### Safety Verification (project-local directories only)
 
-**MUST verify directory is ignored before creating worktree:**
+For a directory inside the primary checkout, verify the selected directory
+is ignored before creating the worktree. An external directory needs no
+ignore check because it cannot be tracked by this checkout.
 
 ```bash
 git -C "$MAIN_ROOT" check-ignore -q "$LOCATION/"
@@ -145,7 +156,7 @@ if [ -f Cargo.toml ]; then cargo build; fi
 
 # Python
 if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
-if [ -f pyproject.toml ]; then poetry install; fi
+if [ -f poetry.lock ] || grep -Eq '^\[tool\.poetry\]' pyproject.toml 2>/dev/null; then poetry install; fi
 
 # Go
 if [ -f go.mod ]; then go mod download; fi
@@ -184,6 +195,7 @@ Ready to implement <feature-name>
 
 | Situation | Action |
 |-----------|--------|
+| Plan touches multiple repositories | Create one worktree per repository with the same branch name |
 | Already in linked worktree | Skip creation (Step 0) |
 | In a submodule | Treat as normal repo (Step 0 guard) |
 | `WORKTREE_DIRECTORY` declared | Resolve it from the primary checkout and verify ignored |
