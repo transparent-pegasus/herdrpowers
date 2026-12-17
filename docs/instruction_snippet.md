@@ -15,7 +15,9 @@ Rules:
    startup. Only that handoff transfers orchestration authority; judgment calls
    and final synthesis follow `decision-making` (`decision-maker`), and workers
    never re-delegate.
-2. Separate delegated targets use reset-backed Herdr panes, including the
+2. Apply `delegation.subagent_same_agent` before pane selection. Eligible
+   roles use fresh subagents with their requested model and effort.
+   Separate delegated targets use reset-backed Herdr panes, including the
    implementing pane after reset. With a selected profile, self-target
    `delegate` requires fresh subagents for work and reviews, even with empty
    reviewers; other owner-session modes permit reported self-review and optional

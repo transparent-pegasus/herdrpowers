@@ -78,9 +78,10 @@ at start.
 
 - You have a plan from writing-plans and your human partner chose inline
   execution at the handoff.
-- No herdr sibling pane can take the work: `HERDR_ENV` is unset, or no
-  idle agent pane exists inside `delegation.pane_scope`. This legacy
-  no-profile fallback does not override selected-profile delegation.
+- Without a profile, the legacy inline fallback applies when neither a
+  same-agent subagent nor a sibling pane can take the work. Check
+  `delegation.subagent_same_agent` before treating missing panes as a reason
+  to run inline. Preserve selected-profile delegation.
 - Tasks are mostly independent — the same precondition as
   pane-driven-development.
 

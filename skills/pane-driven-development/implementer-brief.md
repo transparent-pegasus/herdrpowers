@@ -4,8 +4,9 @@ Use this contract for the resolved implementation route. Separate delegated
 targets use the Herdr submission below; profile self-target `delegate` uses a
 fresh subagent given the same self-contained contract and no-re-delegation
 rule. Other owner-session modes may execute inline with an optional subagent.
-A concrete coder matching the owner's kind/model is still separate. Only the
-active owner may choose optional subagents; the worker contract below forbids
+Apply `delegation.subagent_same_agent` before pane selection. A matching
+subagent gets the same contract. Only the active owner may choose optional
+subagents. The worker contract below forbids
 workers from delegating in any transport. Owner-session execution retains
 orchestration authority and uses the task/evidence requirements without
 pretending to be a delegated worker.
@@ -72,7 +73,7 @@ continue; do not clean them up.
 **Who writes this task's tests** — keep the line that matches the resolved
 `test-authoring` assignment and delete the other before sending the contract:
 
-- *`mode: delegate`* — A fresh test worker (reset-backed pane or required profile self-target subagent) is writing this task's tests right now,
+- *`mode: delegate`* — A fresh test worker (reset-backed pane or fresh subagent per the resolved route) is writing this task's tests right now,
   from the same requirements file, without seeing your code. Do not write them yourself
   and do not go looking for them. Implement the brief's stated behavior using
   its exact names, signatures, and values: those are the contract both of you
@@ -140,7 +141,7 @@ requested? Follow existing patterns?
 
 **Testing:** if I own the tests, did I write the failing one before the
 implementation, and does it assert the requirement rather than the
-implementation? If a separate pane owns them, did I implement the brief's
+implementation? If a delegated worker owns them, did I implement the brief's
 stated interface exactly, so its tests describe what I built? Is the test
 output pristine (no stray warnings or noise)?
 
@@ -158,7 +159,7 @@ is the test evidence. Then reply with the same short status contract as your
 first report, under a fresh completion marker.
 
 The round's covering tests follow the resolved `fix-round-test-authoring`
-assignment: with `mode: delegate` a separate pane writes them from the findings
+assignment: with `mode: delegate` a delegated worker writes them from the findings
 and you change source only; with `mode: implementer` you write or amend them
 yourself under RED-GREEN-REFACTOR. The orchestrator says which in the fix
 message.
@@ -171,7 +172,7 @@ Write your full report to the report file named in your instruction:
 - What you tested and the test results, quoted
 - **TDD Evidence** — when you own the tests: RED — the command run, the failing
   output before implementation, and why that failure was expected; GREEN — the
-  command run and the passing output after. When a separate pane owns them: the
+  command run and the passing output after. When a delegated worker owns them: the
   interface you implemented, signature by signature, against the brief's stated
   one
 - Files changed

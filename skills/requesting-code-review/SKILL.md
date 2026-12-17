@@ -43,7 +43,7 @@ diff into the coordinating session. For permitted owner-session self-review,
 read the same package yourself and produce the required written verdict.
 
 **2. Resolve the reviewer and mode:**
-For separate delegated targets, pick matching in-scope idle panes with verified model/effort; a concrete target remains separate even if it matches the owner. Wait for busy matching agents, never interrupt. Apply `orchestration` fallbacks and lifecycle policy if unavailable. For owner targets, use the profile/mode rules above; do not treat an empty reviewer composition as a disabled gate.
+Apply `delegation.subagent_same_agent` to each delegated reviewer first. For separate targets, pick matching in-scope idle panes with verified model/effort. Wait for busy matching agents, never interrupt. Apply `orchestration` fallbacks and lifecycle policy if unavailable. For owner targets, use the profile/mode rules above; do not treat an empty reviewer composition as a disabled gate.
 
 **3. Run the review:**
 Write the contract from [review-brief.md](review-brief.md) to a file. Separate targets use `using-herdr-sibling-panes` (`composer-submit.sh`) and its completion marker. Fresh subagents receive the same self-contained contract and no-re-delegation instruction. Permitted owner-session self-review uses the same scope and written verdict. Never submit an agent-pane prompt with `pane run`.

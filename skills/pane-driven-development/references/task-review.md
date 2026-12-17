@@ -38,8 +38,8 @@ self-review, using the same requirements, package, and two verdicts.
   delegate a task review without a diff file.
 - **Reviewer inputs:** the task reviewer gets three paths — the requirements
   file `task-N-brief.md`, the implementer's report file, and the review
-  package — plus the global constraints that bind the task. When a separate
-  pane wrote the tests, add its report file as a fourth path and say so: the
+  package — plus the global constraints that bind the task. When a delegated
+  worker wrote the tests, add its report file as a fourth path and say so: the
   RED evidence lives there, the GREEN evidence lives in the merged-test-run
   section of the implementer's report, and a reviewer told to expect both in
   one report will otherwise raise missing RED/GREEN as a finding on a

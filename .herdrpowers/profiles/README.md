@@ -44,7 +44,11 @@ Use `solo` for tasks that need neither complex decisions nor coding.
 - `null` is standard YAML null. Bare `none` is a supported literal alias, not YAML null.
   `roles.planning-design`/`decision-maker`/`coder`/`generalist`: `orchestrator` / `null` / `[]` / `none` binds to the owner.
   `roles.reviewers: [orchestrator]` / `[]` / `null` / `none` selects owner review; it does not disable reviews.
-- `delegate` requires a fresh subagent every time, even when targeting the owner. An empty composition does not waive this requirement.
+- Set `delegation: {subagent_same_agent: true}` to use a fresh subagent for each `delegate` entry naming the active owner's agent kind.
+  A Codex owner on GPT-6.2-Sol can delegate to a Codex subagent on GPT-6.2-Astra. Preserve the role's model and effort.
+  If the runtime cannot honor them, use the normal pane route. The shipped default is `false`.
+  An explicit profile `false` overrides repository `true`. Omission inherits the repository setting.
+- Owner aliases in `delegate` mode always require a fresh subagent, even with empty reviewers.
   Apply resolved modes and gates after profile overrides; a resolved disabled gate stays off.
 - If the reception pane does not match the owner, always ask whether it should be `unused` or a `relay` before handoff or startup.
 - Fallback strings may be overridden per key in a profile. They do not inherit the original target's `effort`.

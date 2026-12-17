@@ -5,9 +5,8 @@ Use this template whenever `assignments.decision-making` resolves to
 `/full_cycle`, preflight conflict rulings, mid-execution plan/conflict rulings,
 reviewer disagreement adjudication, `⚠️ Cannot verify` triage, five-round
 breaker adjudication, or final whole-branch synthesis decisions). Separate
-delegated targets use the Herdr submission below; profile self-target
-`delegate`, or a subagent fallback, uses a fresh subagent given this same
-contract and no-re-delegation rule. When `decision-making` resolves to `mode: orchestrator`, the active
+delegated targets use the Herdr submission below. All subagent routes
+use a fresh worker with this same contract and no-re-delegation rule. When `decision-making` resolves to `mode: orchestrator`, the active
 owner performs `decision-making` directly (or via optional subagent) and applies the same
 authority and ledger format.
 

@@ -41,7 +41,7 @@ weigh the calls you made. Record the actual reviewer and transport; owner-sessio
 self-review is not independent. Missing mandatory subagent capability means
 an unavailable gate, never inline substitution or a passed review.
 
-**No reviewer available:** an unavailable reviewer slot (no pane of its
+**No reviewer available:** an unavailable separate reviewer slot (no pane of its
 agent type in scope, no substitute) takes `orchestration`'s subagent fallback
 while `delegation.subagent_fallback` is true: a fresh subagent of your own
 kind gets review-brief.md and the package. When nothing can take the review
