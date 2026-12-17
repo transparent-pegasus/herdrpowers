@@ -123,6 +123,34 @@ test('effort any leaves the effort to the owner and still verifies the model', (
   assert.match(readFileSync(join(root, 'skills/using-herdr-sibling-panes/scripts/pane-model.sh'), 'utf8'), /canonical_effort\(effort\) != "any"/);
 });
 
+test('same-agent delegation defaults to false and shipped profiles inherit the repo setting', () => {
+  const source = readFileSync(join(root, 'skills/orchestration/roles.yaml'), 'utf8');
+  const delegation = source.slice(source.indexOf('\ndelegation:\n'), source.indexOf('\nassignments:'));
+  assert.match(delegation, /^  subagent_same_agent: false$/m);
+  for (const name of names) {
+    assert.doesNotMatch(readFileSync(join(profiles, name), 'utf8'), /^[^#\n]*\bsubagent_same_agent:/m, name);
+  }
+});
+
+test('init and profiles expose same-agent delegation as a boolean override independent of fallback', () => {
+  const init = readFileSync(join(root, 'commands/init.md'), 'utf8');
+  assert.match(init, /^\| `subagent_same_agent` \| `true` \/ `false` \|/m);
+  const contract = readFileSync(join(root, 'skills/orchestration/references/profiles.md'), 'utf8');
+  const overrides = contract.match(/^\| `delegation` \|.*$/m)?.[0] ?? '';
+  for (const key of ['subagent_same_agent', 'subagent_fallback']) {
+    assert.ok(overrides.includes(`\`${key}\``), key);
+  }
+  for (const path of ['skills/orchestration/SKILL.md', 'docs/roles.md']) {
+    assert.match(readFileSync(join(root, path), 'utf8'), /\bsubagent_same_agent\b/, path);
+  }
+});
+
+test('routing covers same-agent delegation before unavailable-target fallback', () => {
+  const routing = readFileSync(join(root, 'skills/orchestration/references/routing.md'), 'utf8');
+  const [beforeFallback] = routing.split(/^## Subagent fallback$/m);
+  assert.match(beforeFallback, /\bsubagent_same_agent\b/);
+});
+
 test('an unavailable target falls back to a subagent of the owner kind by default', () => {
   const source = readFileSync(join(root, 'skills/orchestration/roles.yaml'), 'utf8');
   const delegation = source.slice(source.indexOf('\ndelegation:\n'), source.indexOf('\nassignments:'));

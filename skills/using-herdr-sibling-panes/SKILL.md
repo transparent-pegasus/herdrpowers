@@ -18,7 +18,8 @@ The explicit handoff carries the instruction, repo/worktree, profile and frozen
 settings and must not bounce back as worker delegation.
 
 For pane layout, read [`herdr`](../herdr/SKILL.md), which loads the installed
-Herdr guide. This skill transports separate targets to idle sibling panes.
+Herdr guide. Apply `delegation.subagent_same_agent` before looking for or
+starting workers in panes. This skill transports the remaining separate targets.
 With a selected profile, a self-target (solo coder or empty reviewers) in
 `mode: delegate` instead requires a fresh in-process subagent, including reviews;
 missing capability is a reported inability, never inline delegation. Other

@@ -10,7 +10,7 @@ Routing is `orchestration`'s job, not this skill's. Resolve the whole
 `assignments:` table at the start of execution from the merged configuration it
 describes, including its [profiles contract](../../orchestration/references/profiles.md):
 repo config over shipped roles, then only keys present in the
-selected profile. Freeze effective targets, modes, gates, scope, subagent fallback, and lifecycle
+selected profile. Freeze effective targets, modes, gates, scope, both subagent settings, and lifecycle
 policy up front; do not resolve them anew per task.
 
 Eight tasks in that table drive this loop. Read each one's `role` and `mode`
@@ -46,7 +46,7 @@ Four resolved values change the loop's shape:
   reviewers audit test code its author also implemented. Report whether their
   review was independent or permitted profile self-review.
 - **`fix-round-test-authoring: {mode: implementer}`** — the fixing pane writes
-  or amends the round's covering tests itself, instead of a separate pane
+  or amends the round's covering tests itself, instead of a separate worker
   doing it in §4.
 
 **A review task assigned to a role that binds to a list of agent types runs
@@ -54,13 +54,14 @@ once per entry** — see "Roles that bind to a list" in `orchestration`. When th
 resolved role lists multiple entries, §3 and §4's re-review each run once per
 entry through its resolved transport: wait for all of them, merge their findings into one open
 list (a finding raised by either counts), and deduplicate before delegating the
-fix. Degrade per that section when a listed agent type has no pane, and name
+fix. Degrade per that section when a separate target is unavailable, and name
 the degradation in your report.
 
 The `final-branch-review` gate belongs to the calling workflow, not to this
 skill: when it is disabled, skip the Final Review section below.
 
-**Apply the mode after selecting the effective target.** Separate delegated
+**Apply the mode after selecting the effective target.** Apply
+`delegation.subagent_same_agent` per delegated entry first. Separate delegated
 reviews use reset-backed panes; the implementing pane is eligible after reset.
 With a selected profile, an owner target in `delegate` requires a fresh
 subagent, even with empty reviewers. Other owner-session modes permit reported

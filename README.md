@@ -13,7 +13,7 @@ Coordinates planning, implementation, testing, and review across agent panes.
 
 | | Superpowers | herdrpowers |
 |---|---|---|
-| worker | in-process subagent | idle sibling herdr pane; a profile without a separate coder or reviewer, or a role whose pane is not open, uses a fresh subagent |
+| worker | in-process subagent | idle sibling herdr pane or fresh subagent for profile owner targets, opted-in matching agent kinds and eligible unavailable targets |
 | task loop | `subagent-driven-development` | `pane-driven-development` |
 | parallel work | `dispatching-parallel-agents` | panes, bounded by idle panes and worktrees |
 | entry point | skills trigger themselves | `commands/` workflows, plus the same skills |
@@ -122,7 +122,13 @@ values; maps merge per key and lists replace, including empty lists.
 Assignment overrides may change modes and review gates; lifecycle permission
 remains config-only. Model and effort must match what each pane shows in its
 footer; `effort: any` leaves the effort to the orchestrator, which reports its
-choice. A role whose pane is not open, with no usable fallback, runs in a
+choice.
+
+Set `delegation.subagent_same_agent: true` in config or a profile to use a
+fresh subagent for delegated roles naming the orchestrator's agent kind,
+even on a different model. This defaults to `false`. If the runtime cannot
+honor the requested model and effort, normal pane routing applies.
+A role whose pane is not open, with no usable fallback, runs in a
 fresh subagent of the orchestrator's own kind unless
 `delegation.subagent_fallback` is `false`. With `allow_agent_lifecycle: true` the orchestrator starts the
 selected composition's missing agents in idle shell panes and ends the ones it
@@ -135,7 +141,7 @@ unless configured otherwise.
 
 ## Requirements
 
-Delegation requires herdr with `herdr --skill` support and available agent panes.
+Pane delegation requires herdr with `herdr --skill` support and available agent panes.
 Planning, TDD, debugging, and verification skills also work outside herdr.
 
 Verify new or upgraded delegation targets with the

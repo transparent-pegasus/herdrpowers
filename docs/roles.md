@@ -1,6 +1,6 @@
 # Roles
 
-herdrpowers routes work by roles, effective targets, and assignment modes. Separate delegated targets use reset-backed Herdr panes. With a selected profile, `delegate` to the active owner requires a fresh in-process subagent for work and reviews; other owner-session modes permit inline work/self-review and optional subagents at the owner's judgment. Without a profile, retain legacy routing and fresh-subagent orchestrator-mode reviews. Roles do not reserve panes: any idle matching pane can serve a role after its previous task finishes.
+herdrpowers routes work by roles, effective targets, and assignment modes. Check `delegation.subagent_same_agent` before selecting panes. Separate targets use reset-backed Herdr panes. With a selected profile, `delegate` to the active owner requires a fresh in-process subagent for work and reviews; other owner-session modes permit inline work/self-review and optional subagents at the owner's judgment. Without a profile, retain legacy independence and fresh-subagent orchestrator-mode reviews. Roles do not reserve panes: any idle matching pane can serve a role after its previous task finishes.
 
 Read the canonical [profiles contract](../skills/orchestration/references/profiles.md) before resolving ownership or routing. The base configuration comes from:
 
@@ -11,7 +11,7 @@ Both share one schema — a **role list**, a fallback map, and a **role assigned
 
 - `roles:` — each role key's value is its binding: one target, `orchestrator`, or a list. New targets use nested settings, e.g. `{codex: {model: GPT-6.2-Sol, effort: max}}`; effort requires model, and `effort: any` lets the active owner pick the effort per task and report it. Bare `orchestrator` dynamically aliases the active owner. Legacy bare kinds remain readable; `agent:`/`agents:` sub-keys, the old `reviewer` key, and non-fallback `kind@model` are migration input normalized with a deprecation notice, and init writes nested targets.
 - `fallbacks:` — exact string keys and ordered string substitutes (`kind` or `kind@model`), without effort constraints.
-- `delegation:` — defaults applying to every task: `pane_scope`, `execution`, and `subagent_fallback` (see [Delegation Scope and Execution Strategy](#delegation-scope-and-execution-strategy)).
+- `delegation:` — defaults applying to every task: `pane_scope`, `execution`, `subagent_same_agent`, and `subagent_fallback` (see [Delegation Scope and Execution Strategy](#delegation-scope-and-execution-strategy)).
 - `assignments:` — every delegation task, each with the role that performs it and where it runs.
 - `profile` — optional composition name; missing/null/literal `none` selects none.
 - `allow_agent_lifecycle` — separate top-level strict boolean, false by default.
@@ -33,8 +33,7 @@ Merge profile `fallbacks`, `delegation`, and `assignments` per key, including
 each task's fields; omitted keys retain config/default values. Empty maps
 change nothing; fallback lists replace, including `[]`. Role bindings alone
 leave modes and gates intact; explicit assignment fields can override them.
-Preserve custom roles and omitted bindings. A concrete coder matching the owner
-is still a separate worker. A profile may write `any` for `orchestrator` or a
+Preserve custom roles and omitted bindings. A profile may write `any` for `orchestrator` or a
 one-target role; the task fills it, as in `solo Opus 5.5 max` or
 `neon-fable coder: codex`, and parts left out stay open.
 
@@ -49,7 +48,7 @@ re-delegate, while the newly selected owner may orchestrate. A relay only relays
 `using-herdr-sibling-panes/scripts/agent-lifecycle.sh`, which refuses every
 start and stop unless the resolved value is the literal `true`. False forbids
 start/exit/restart, including recovery and fallback. With true, the active
-owner starts each resolved target that has no live in-scope match — the
+owner starts each resolved pane target that has no live in-scope match — the
 selected one before any fallback substitute — in an available shell pane,
 verifies its live model/effort, and ends the idle agents this task started
 before the final report. It grants process management, not topology changes,
@@ -102,20 +101,20 @@ One workflow overrides this column: `/strict_full_cycle` ignores `enabled` and r
 
 A role bound to a list runs **one delegation per entry**; a single target runs one. A one-entry list is deliberate; a config empty role list disables its tasks unless a present profile role key overrides it. Explicit empty profile reviewers instead select the owner, and an enabled delegated review still requires a fresh subagent.
 
-Separate list targets need different kinds or distinct pinned models of one kind (case-insensitive, neither containing the other); effort alone is not another independent slot. Run available slots, wait for busy matching agents, and name reduced sets; unavailable slots take the subagent fallback. With no reviewer left at all, the gate holds — nothing that depends on it is integrated — and resumes when a reviewer returns; the owner's own review never stands in. Missing mandatory self-target subagent capability is inability, never inline substitution or a passed review.
+Concrete list targets need different kinds or distinct pinned models of one kind (case-insensitive, neither containing the other); effort alone is not another independent slot. Run available slots, wait for busy matching agents, and name reduced sets; unavailable slots take the subagent fallback. With no reviewer left at all, the gate holds — nothing that depends on it is integrated — and resumes when a reviewer returns; the owner's own review never stands in. Missing mandatory self-target subagent capability is inability, never inline substitution or a passed review.
 
 ### What no assignment changes
 
 - **Separate delegated review independence comes from reset, not pane ID.** The implementing pane may review after reset. Profile owner-session self-review is the scoped alternative and is reported as self-review; no-profile independence remains unchanged.
-- **Separate list slots require distinct kinds or pinned models.**
-- **Separate targets and no-profile `review-fixes` keep rounds 4-5 escalation.** Profile self-targets retain their resolved mode, including mandatory fresh subagents for `delegate`; the five-round cap stays fixed.
+- **Concrete list slots require distinct kinds or pinned models.**
+- **Concrete workers and no-profile `review-fixes` keep rounds 4-5 escalation.** Profile self-targets retain their resolved mode, including mandatory fresh subagents for `delegate`; the five-round cap stays fixed.
 - **The report names the test writer and transport**, whatever test-authoring assignments resolve to. Disabled gates remain off (except strict mode's enabled-only override).
 
 **Every assignment the repo config or profile changed away from the shipped default, and every disabled review, is named in the final report**, alongside any role that fell back, any subagent fallback, and any review that degraded for lack of panes — so nobody later mistakes an unreviewed branch for a reviewed one. Configuration is input: it is read once before the first delegation and never written from inside a run.
 
 ## Delegation Scope and Execution Strategy
 
-Three keys under `delegation:` apply to every task, ahead of any role or assignment.
+Start with shipped `delegation:` defaults, apply repository settings, then override only the keys present in the selected profile.
 
 **`pane_scope`** — which panes may receive a delegation at all, relative to the orchestrator pane:
 
@@ -127,9 +126,21 @@ Three keys under `delegation:` apply to every task, ahead of any role or assignm
 
 Cross-tab delegation is off by default because a tab is how a herdr user separates projects. Every pane reports its own `cwd`, and a pane one tab over is usually in a different repository with its own user mid-task — and every delegation resets the target session, so that work would be gone. An out-of-scope pane is not a candidate, not a fallback target, and not counted when deciding whether an agent type is available; a type with no in-scope pane is *unavailable*, which degrades the run and is named in the report.
 
-**`execution`** — what `/full_cycle` and `/strict_full_cycle` attempt for implementation: `parallel` (the shipped default) extracts the plan's independent tracks and runs them concurrently in per-track worktrees off a coordination branch, per `/execute_parallel`; `serial` runs tasks one at a time, per `/execute`. It sets what is attempted, not what is forced — a plan with one track, or a session with one usable pane, still runs serially, and the report says how much parallelism was actually achieved. `/execute` and `/execute_parallel` are explicit user choices and ignore the key.
+**`execution`** — what `/full_cycle` and `/strict_full_cycle` attempt for implementation: `parallel` (the shipped default) extracts the plan's independent tracks and runs them concurrently in per-track worktrees off a coordination branch, per `/execute_parallel`; `serial` runs tasks one at a time, per `/execute`. It sets what is attempted, not what is forced — a plan with one track, or a session with capacity for only one writer, still runs serially, and the report says how much parallelism was actually achieved. `/execute` and `/execute_parallel` are explicit user choices and ignore the key.
 
 Under `parallel`, plans are written for it: `writing-plans` emits a `## Tracks` table with each track's goal, tasks, owned files, and dependencies, and tags every task with its track. Execution validates and runs that partition instead of re-deriving one from a document that never had ownership boundaries in mind. A single-track plan is a valid answer, stated as one `main` track with the reason the work does not partition.
+
+**`subagent_same_agent`** (strict boolean, shipped as `false`) selects the transport for enabled `delegate` assignments. Set it in repository config or override it in a profile. A profile can explicitly turn it off again. For example, this profile uses an Astra subagent for coding under a Sol owner when the coding assignment delegates.
+
+```yaml
+orchestrator: {codex: {model: GPT-6.2-Sol}}
+roles:
+  coder: {codex: {model: GPT-6.2-Astra, effort: high}}
+delegation:
+  subagent_same_agent: true
+```
+
+Compare each valid role entry's explicit agent kind with the active owner's kind after handoff and task fills. For a match, use a fresh native subagent before looking for a pane. Preserve each entry's model and effort. If the runtime cannot honor them, report why and use the normal pane route. Other kinds and entries without a kind also use normal routing. This setting leaves owner aliases, assignment modes, gates and list independence intact. See [same-agent subagents](../skills/orchestration/references/routing.md#same-agent-subagents).
 
 **`subagent_fallback`** — what happens when a separate target is *unavailable*: no live in-scope agent matches it, lifecycle permission started none, and its fallback lookup left no usable substitute. `true` (the shipped default) runs the delegation in a fresh in-process subagent of the active owner's own agent kind, with the same self-contained brief and no re-delegation; it carries none of the target's kind, model, or effort, and the report names it with those lost constraints. One subagent covers all unavailable slots of one review. An explicit empty fallback list rules out pane substitutes only. `false` degrades without a subagent: safe work runs in the owner, and a review gate with no reviewer left holds. Exhausted targets — usage limits, two markerless delegations — keep their fallback and `reviewer_usage_limit` rules, and owner selection never uses this step.
 
@@ -151,11 +162,11 @@ Handles judgment calls across the cycle through the resolved `decision-making` a
 
 Reviews plans, designs, and code where assigned. A list binding supplies one review per entry with the same self-contained request. Separate delegated reviewers share no draft opinion. A profile may instead select the owner, whose mode decides fresh-subagent review versus permitted self-review. The active owner collects and compares findings, and routes disagreements and finding acceptance through `decision-making` (`decision-maker`).
 
-If fallback duplicates a separate slot's kind/model, leave that slot unavailable and report fewer reviews. Different effort on the same model does not create another independent review.
+If fallback duplicates a concrete slot's kind/model, leave that slot unavailable and report fewer reviews. Different effort on the same model does not create another independent review.
 
 ### Coder
 
-The role for heavier implementation judgment. Actual tasks and modes come from the resolved assignments, not this description. The orchestration skill defines the complex/simple coding boundary. Explicit empty profile coder selects the active owner; a concrete coder target stays separate even when its kind/model equals the owner's.
+The role for heavier implementation judgment. Actual tasks and modes come from the resolved assignments, not this description. The orchestration skill defines the complex/simple coding boundary. Explicit empty profile coder selects the active owner. A concrete coder follows `delegation.subagent_same_agent` before pane selection.
 
 Test authoring is its own task (`test-authoring`, and `fix-round-test-authoring` for a fix round), so whether a Coder pane writes tests for code it also wrote, or a second Coder pane writes them blind, is a `mode` — see "Where Independence Comes From" below.
 
@@ -173,7 +184,7 @@ Separate delegated work gets independence from **fresh sessions**:
 
 Test independence is a `mode`, and each setting pays for it differently:
 
-- **`test-authoring: {mode: delegate}`** — a fresh worker (reset-backed pane or required profile self-target subagent) gets requirements alone in its own BASE worktree, without implementation. It reports expected RED; merged tests produce GREEN.
+- **`test-authoring: {mode: delegate}`** — a fresh worker (reset-backed pane or fresh subagent per the resolved route) gets requirements alone in its own BASE worktree, without implementation. It reports expected RED; merged tests produce GREEN.
 - **`test-authoring: {mode: implementer}`** — the implementing session owns RED-GREEN-REFACTOR. Enabled reviewers audit that test code; report whether that was independent or permitted profile self-review. This mode does not revive a disabled gate.
 - **`fix-round-test-authoring`** answers the same question for a fix round. Delegated tests use a fresh author with findings rather than the fix diff, at FIX_BASE. Keep the separate-pane ownership restrictions on the legacy path.
 
@@ -195,7 +206,8 @@ A reviewer exhausted by a usage limit, with no substitute that can review, follo
 
 | Platform | How |
 |---|---|
-| Any agent inside herdr (`HERDR_ENV=1`) | `using-herdr-sibling-panes` → `scripts/composer-submit.sh`, then wait for the completion marker with `herdr pane wait-output`. |
+| Matching kind with `subagent_same_agent: true` | Fresh subagent per delegated entry with the role's model and effort, before pane lookup. |
+| Pane target inside herdr (`HERDR_ENV=1`) | `using-herdr-sibling-panes` → `scripts/composer-submit.sh`, then wait for the completion marker with `herdr pane wait-output`. |
 | Profile self-target `delegate` | Fresh in-process subagent with the same self-contained brief and no re-delegation; missing capability is inability. |
 | Profile owner-session modes | Inline/self-review permitted, optional subagent at active-owner judgment; report actual transport and independence. |
 | Unavailable separate target, `subagent_fallback: true` | Fresh in-process subagent of the active owner's own kind with the same brief and no re-delegation; report the lost kind/model/effort. |

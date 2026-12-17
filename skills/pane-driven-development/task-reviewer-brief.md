@@ -100,8 +100,8 @@ audit is, differ:
   RED and GREEN both belong in that report — a
   failing run *before* the implementation with a reason that matches the
   missing behavior, and a passing run after.
-- **A separate pane wrote them** (a second report file, named in your
-  instruction): the tests were written against the requirements by a pane that
+- **A delegated worker wrote them** (a second report file, named in your
+  instruction): the tests were written against the requirements by a worker that
   never saw this code, so RED lives in *that* report and GREEN lives in the
   implementer's report under a merged-test-run heading. Do not report missing
   evidence because one report does not carry both halves — that is the expected
@@ -221,7 +221,7 @@ obvious).
 - `[BRIEF_FILE]` — REQUIRED: the same task brief the implementer worked from (`bash scripts/task-brief PLAN N`, run by its absolute path, from the working tree you're executing in)
 - `[GLOBAL_CONSTRAINTS]` — binding requirements copied verbatim from the plan's Global Constraints section or the spec: exact values, formats, and stated relationships between components (not process rules — those are in the contract already)
 - `[REPORT_FILE]` — REQUIRED: the file the implementer wrote its detailed report to
-- `[TEST_REPORT_FILE]` — REQUIRED when a separate pane wrote the tests: its report, carrying the RED evidence. Say in the instruction which pane wrote the tests; omit this path only when the implementer wrote them
+- `[TEST_REPORT_FILE]` — REQUIRED when a delegated worker wrote the tests: its report, carrying the RED evidence. Say in the instruction which worker wrote the tests; omit this path only when the implementer wrote them
 - `[BASE_SHA]` / `[HEAD_SHA]` — the recorded task base and the current commit
 - `[DIFF_FILE]` — REQUIRED: the path printed by `bash scripts/review-package PLAN_FILE BASE HEAD`, run by its absolute path, from the working tree you're executing in (the package never enters the orchestrator's context)
 - **review output file + marker** — REQUIRED

@@ -8,8 +8,8 @@ target repository. Resolve them before invoking a script.
 
 When `test-authoring` resolves to `mode: delegate`, the task's tests come from
 a fresh worker that never sees the implementation: a reset-backed pane for
-a separate target, or a mandatory fresh subagent for a selected-profile
-self-target. Missing subagent capability cannot become inline test authoring.
+a separate target or a fresh subagent per the resolved route. A selected-profile
+self-target always requires a fresh subagent. Missing subagent capability cannot become inline test authoring.
 Delegate it per
 `task-N-tests.md`, from the same requirements file, at the same time as the
 implementer.
@@ -33,7 +33,7 @@ implementer.
   `task-N-tests-report.md` — a separate file from the implementer's, because
   the workers may write concurrently. Every worker executes directly and
   never re-delegates, including subagents.
-- **The brief must pin the interface.** Both panes work from the same text, so
+- **The brief must pin the interface.** Both workers use the same brief, so
   exact names, signatures, and values have to be in it; if they are not, the
   tests fail on cosmetics rather than behavior. Pin them before delegating —
   and if the task genuinely cannot pin its interface up front, delegate the
@@ -41,16 +41,16 @@ implementer.
   interface, never the diff. Same requirements, same detached worktree at
   BASE, same RED; only the timing changes.
 - **Merge, then run — this step produces the task's GREEN evidence.** When both
-  panes report DONE, cherry-pick the test commit (the SHA the test author
+  workers report DONE, cherry-pick the test commit (the SHA the test author
   reported) into the task worktree and run `<TARGETED_TEST_COMMAND>` yourself.
   Append the result to the implementer's report file under a `Merged test run`
-  heading — the command, its output, and the test author's pane and commit —
+  heading — the command, its output, and the test author's transport and commit —
   so the report the reviewers read carries RED (from the test author) and GREEN
-  (from this run) even though no single pane produced both. A task whose merged
+  (from this run) even though no single worker produced both. A task whose merged
   run fails has findings, not GREEN: they enter §4's fix loop like any other.
   Remove the test worktree once the commit is in
   (`git worktree remove <path>`).
-- A cherry-pick conflict means both panes edited the same test file. Resolve it
+- A cherry-pick conflict means both workers edited the same test file. Resolve it
   in favor of the test author's assertions, or re-delegate serialized as above.
 
 When `test-authoring` resolves to `mode: implementer`, skip all of this: the

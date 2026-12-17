@@ -9,12 +9,12 @@ description: Use when executing implementation plans with independent tasks and 
 
 ## Delegation Model (READ FIRST)
 
-Read `orchestration`, its [profiles contract](../orchestration/references/profiles.md), and `using-herdr-sibling-panes` before routing work. Resolve the selected composition and each task's role, mode, and gate once. Separate delegated targets use reset-backed Herdr panes, including concrete coder targets matching the owner's kind/model. With a selected profile, `delegate` to the active owner requires a fresh in-process subagent for work and reviews alike; other owner-session modes allow inline work and self-review, with a subagent optional at the owner's judgment. Without a profile, retain legacy pane routing and fresh-subagent orchestrator-mode reviews. Workers never re-delegate.
+Read `orchestration`, its [profiles contract](../orchestration/references/profiles.md), and `using-herdr-sibling-panes` before routing work. Resolve the selected composition and each task's role, mode, and gate once. Apply `delegation.subagent_same_agent` per delegated entry before pane selection. Separate targets use reset-backed Herdr panes. With a selected profile, `delegate` to the active owner requires a fresh in-process subagent for work and reviews alike; other owner-session modes allow inline work and self-review, with a subagent optional at the owner's judgment. Without a profile, retain legacy independence and fresh-subagent orchestrator-mode reviews. Workers never re-delegate.
 
 Two boundaries override anything below:
 
 - **Modes and gates stay binding.** Empty profile reviewers select the owner; they do not disable reviews or permit delegated reviews inline. Missing required subagent capability is a reported inability, never a passed gate. Disabled gates stay disabled. Report owner-session self-review as self-review, not independent review.
-- **The test writer owns RED-GREEN-REFACTOR.** Resolve `test-authoring` / `fix-round-test-authoring`: a delegated author gets requirements alone in a fresh pane or required profile self-target subagent, never implementation; an implementing session writes its own tests in `implementer` mode. Record the writer, transport, and RED/GREEN evidence.
+- **The test writer owns RED-GREEN-REFACTOR.** Resolve `test-authoring` / `fix-round-test-authoring`: a delegated author gets requirements alone in a fresh pane or subagent per the resolved route, never implementation; an implementing session writes its own tests in `implementer` mode. Record the writer, transport, and RED/GREEN evidence.
 
 Execute each task and its tests through their resolved routes, then run enabled task reviews (spec compliance + code quality) and the enabled broad whole-branch review.
 
@@ -77,7 +77,7 @@ digraph when_to_use {
 - Review after each task (spec compliance + code quality) instead of only at the end
 - Separate delegated tasks cost a reset session each; profile owner-session modes may reuse context
 - Both are driven from this pane, share the same plan workspace and ledger, and never pause between tasks
-- Herdr transport requires `HERDR_ENV=1` and matching in-scope live agents — or, with `allow_agent_lifecycle: true`, in-scope shell panes to start them in; profile self-target delegation and the subagent fallback require subagent capability instead
+- Herdr transport requires `HERDR_ENV=1` and matching in-scope live agents — or, with `allow_agent_lifecycle: true`, in-scope shell panes to start them in; same-agent delegation, profile self-target delegation and the subagent fallback require subagent capability instead
 
 ## The Process
 
@@ -170,7 +170,7 @@ pointing back at the requirements:
 
 - If an earlier task parked a finding in the area this task touches, carry
   a pointer to that ledger entry in the delegation.
-- Record the executor and transport — separate-target fix rounds 1-3 return to that pane; profile self-targets retain their mode.
+- Record the executor and transport — implementer-mode fix rounds 1-3 return to that worker; profile self-targets retain their mode.
 
 #### Parallel test authoring
 

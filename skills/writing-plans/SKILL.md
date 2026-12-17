@@ -227,7 +227,8 @@ If you find issues, fix them inline. No need to re-review — just fix and move 
 Before offering execution methods, read `orchestration` and its
 [profiles contract](../orchestration/references/profiles.md). Resolve the active
 owner, targets, and modes after applying present profile composition and
-routing overrides per key, including assignment fields. A concrete coder matching the owner's model remains separate.
+routing overrides per key, including assignment fields.
+Apply `delegation.subagent_same_agent` per delegated entry before pane selection.
 Do not offer inline execution as a substitute for profile `delegate` routes:
 owner targets require fresh subagents, separate targets reset-backed workers.
 Other owner-session modes permit inline work/self-review and optional subagents
@@ -247,16 +248,17 @@ supplied method.
 
 **"Plan complete and saved to `<PLAN_PATH_PATTERN>`. Please review the plan. Which execution approach would you prefer?**
 
-- **Pane-driven** - `pane-driven-development` runs each task and enabled review through the resolved modes and profile targets, followed by a whole-branch review. Separate delegated targets use panes; profile self-target delegation uses fresh subagents.
+- **Pane-driven** - `pane-driven-development` runs each task and enabled review through the resolved modes and profile targets, followed by a whole-branch review. Separate delegated targets use panes; same-agent and profile self-target delegations use fresh subagents.
 - **Inline, when eligible** - I implement each owner-session task here under `executing-plans`, with one final review through its resolved route. This gives up per-task review; permitted same-session final self-review is reported as such.
 
 **For this plan I recommend <one of the two>, because <one sentence from the plan: how much the tasks depend on each other's interfaces, how many there are, what a shipped mistake would cost>. Does the plan capture what you want, and which approach should we use?"**
 
 Herdr routes require `HERDR_ENV=1` and matching in-scope live agents, or
 in-scope shell panes to start them in when `allow_agent_lifecycle` is true.
-Profile self-target delegation requires fresh-subagent capability instead. Without a
-profile, retain the legacy offer of Inline when no sibling pane can take the
-work; with a profile, keep mandatory delegation and report unavailable routes.
+Same-agent and profile self-target delegation require fresh-subagent capability.
+Without a profile, retain the Inline offer when neither a same-agent worker
+nor a sibling pane can take the work. With a profile, keep mandatory
+delegation and report unavailable routes.
 
 **When an execution method has already been supplied:**
 

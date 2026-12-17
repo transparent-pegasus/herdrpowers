@@ -27,6 +27,10 @@ Everything else enters the loop. A fix round is one fix delegation plus one
 scoped re-review. Five rounds maximum per task. Resolve `review-fixes` using
 the frozen targets and modes from the [profiles contract](../../orchestration/references/profiles.md).
 
+For a same-agent subagent, follow [the worker routing rules](../../orchestration/references/routing.md#same-agent-subagents).
+In rounds 1–3, `implementer` returns to that worker and `delegate` uses a
+fresh worker. Preserve escalation in rounds 4–5.
+
 **Selected-profile self-target, every round:** keep the resolved mode.
 `delegate` requires a fresh in-process subagent; other owner-session modes
 allow inline fixes and an optional subagent. Do not force a separate escalated
@@ -63,8 +67,8 @@ sees both halves:
 
 1. **Delegate both, from the findings.** The fixing pane changes source only.
    The test author is a fresh worker that is neither the fixing session nor the
-   implementation round's test-author session (a reset-backed pane or the
-   profile's required self-target subagent). On the separate-pane path, keep the
+   implementation round's test-author session (a reset-backed pane or a
+   fresh subagent per the resolved route). On the separate-pane path, keep the
    existing rule: neither the fixing pane nor the original test-author pane.
    A fix's tests written by whoever just
    changed the behavior prove only that the behavior changed. Write its
@@ -97,8 +101,8 @@ and output, and the cap still counts it. Otherwise: run
 `bash scripts/review-package PLAN_FILE FIX_BASE HEAD`
 by its absolute path, from the working tree you're executing in, where FIX_BASE is the head the previous review saw, and delegate
 [re-review-brief.md](../re-review-brief.md) through the resolved review route —
-reset-backed panes for separate delegated targets, mandatory fresh subagents
-for profile self-target `delegate`, or permitted owner-session self-review —
+reset-backed panes for separate delegated targets, fresh subagents
+for same-agent or profile self-target delegation, or permitted owner-session self-review —
 with the findings list, the brief, the report file, and
 the printed diff path. Each re-reviewer verdicts each finding ADDRESSED or NOT
 ADDRESSED and flags new breakage in the fix diff only; a finding is closed only

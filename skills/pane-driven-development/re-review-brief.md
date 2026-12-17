@@ -83,8 +83,8 @@ whole-branch review happens after all tasks are complete.
 
 The fix report names the covering tests for this round and shows their output.
 Who wrote those tests is in your instruction: the fixing pane wrote them
-itself, or a separate pane wrote them from the open findings — in which case
-the report's test section was assembled by the orchestrator from that pane's
+itself, or a delegated worker wrote them from the open findings — in which case
+the report's test section was assembled by the orchestrator from that worker's
 run and its own merged run, and naming a different author than the fixer is
 expected, not a discrepancy.
 

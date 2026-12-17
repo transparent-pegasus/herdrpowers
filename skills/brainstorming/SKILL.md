@@ -275,6 +275,7 @@ and say where. The user's preferences override both.
 document and lists what they'd still need to ask. It is the
 `plan-review` gate: resolve that gate's `role`, `mode`, and `enabled`
 through `orchestration` and its [profiles contract](../orchestration/references/profiles.md).
+Apply `delegation.subagent_same_agent` to each delegated reader first.
 Separate delegated readers use reset-backed panes, one per effective list
 entry. With a selected profile, delegated owner targets require fresh
 subagents even with empty reviewers; other owner-session modes permit
@@ -298,7 +299,7 @@ document with their answers, then hand it over with a short list of the
 calls you made so they can check those while reading. That's the only
 round of questions the check produces.
 
-When the gate is on but no delegated pane can take it — `HERDR_ENV` unset, or no
+When a separate reader has no available pane — `HERDR_ENV` unset, or no
 in-scope pane of the role or its fallbacks — the check takes `orchestration`'s
 subagent fallback while `delegation.subagent_fallback` is true. With no reader
 left at all, the gate holds: do not read it as the builder yourself; tell the

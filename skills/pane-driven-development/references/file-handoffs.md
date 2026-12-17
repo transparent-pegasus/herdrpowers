@@ -11,7 +11,7 @@ that `pane read` cannot always recover, and everything you paste into a brief
 stays resident in your own context for the rest of the session. Hand
 artifacts over as files, in both directions:
 
-The same files serve profile self-target subagents. Give each fresh worker a
+The same files serve all subagent routes. Give each fresh worker a
 self-contained contract and no-re-delegation instruction; owner-session
 self-review uses the same requirements/package and a written verdict. The
 composer-specific submission rules below apply to Herdr transport.
@@ -29,16 +29,16 @@ composer-specific submission rules below apply to Herdr transport.
   requirements cannot know; (5) your resolution of any ambiguity you noticed in
   them; (6) the report-file path and report contract; (7) the split completion
   marker; (8) the no-re-delegation clause.
-- **Report files, one per pane:** name each after the requirements file
+- **Report files, one per worker:** name each after the requirements file
   (`…/task-N-brief.md` → `…/task-N-report.md` for the implementer,
   `…/task-N-tests-report.md` for a delegated test author). Never share one
-  report file between concurrent panes. Each pane writes its full report there
+  report file between concurrent workers. Each worker writes its full report there
   and replies with only status, commits, a one-line test summary, concerns, and
   the marker.
 - **Reviewer inputs:** the task reviewer gets three paths — the requirements
   file, the implementer's report file, and the review package — plus the global
   constraints that bind the task, plus the test author's report file when a
-  separate pane wrote the tests.
+  delegated worker wrote the tests.
 - Fix rounds append their fix report (with test results) to the implementer's
   report file and reply with a short summary; re-reviews read the updated file.
   A delegated fix-round test author writes its own report, and you fold its

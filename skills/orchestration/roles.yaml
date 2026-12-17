@@ -33,7 +33,7 @@ reviewer_usage_limit: skip
 #
 # Targets use one-key mappings: {kind: {model: <string>, effort: <string>}}.
 # Settings are optional; effort requires model, and effort `any` lets the
-# active owner pick the effort per task. Preserve their spelling and
+# active owner pick the effort per task. Preserve their spelling. For panes,
 # verify live footer evidence, not config or launch flags. Legacy bare kinds
 # and kind@model role entries remain readable; init writes nested targets
 # (with a deprecation notice for old non-fallback kind@model entries).
@@ -42,7 +42,7 @@ reviewer_usage_limit: skip
 # Each role key's value is its binding. A single target or `orchestrator`
 # binds one agent type: one task, one delegation. A list binds several and
 # means ONE DELEGATION PER ENTRY — the task runs once per listed entry, in
-# separate panes. That is what makes a review a double review; it is a
+# separate fresh workers. That is what makes a review a double review; it is a
 # property of the role, not of any one task.
 # See "Roles that bind to a list" in SKILL.md.
 # Key comments say what each role does; copy the pattern for a custom role.
@@ -111,6 +111,13 @@ delegation:
   # this key sets what is attempted, not what is forced.
   execution: parallel
 
+  # Strict boolean. For delegate tasks, use a fresh native subagent per
+  # matching role slot before looking for panes. Match the active owner's
+  # agent kind even across models and honor the target's model and effort.
+  # If the runtime cannot verify those settings, use normal pane routing.
+  # Independent of subagent_fallback. See references/routing.md.
+  subagent_same_agent: false
+
   # What happens when a separate target is unavailable — no live in-scope
   # match, none started, and no usable fallback substitute.
   #   true   run the delegation in a fresh in-process subagent of the active
@@ -128,13 +135,14 @@ delegation:
 # Every task takes the same knobs:
 #   role     — which role from the list above performs it
 #   mode     — where it runs:
-#                delegate     a fresh idle pane of `role`, via
-#                             using-herdr-sibling-panes; a selected-profile
-#                             self-target requires a fresh in-process subagent
+#                delegate     a fresh worker per slot via subagent_same_agent
+#                             or a reset pane via using-herdr-sibling-panes.
+#                             Selected-profile self-targets
+#                             always require a fresh in-process subagent.
 #                orchestrator the orchestrator pane itself. A work task runs
 #                             inline. Without a profile, a review uses a fresh
 #                             subagent; with a profile it may be self-review
-#                implementer  the pane that already owns the task does it
+#                implementer  the session that already owns the task does it
 #   enabled  — review tasks only: `false` removes the gate entirely.
 #              Work tasks are mandatory; to stop delegating one, set
 #              `mode: orchestrator` rather than disabling it.
@@ -172,28 +180,28 @@ assignments:
   test-authoring:
     description: >-
       Writing a task's tests for the implementation round. `mode: delegate`
-      puts them in a pane that never sees the implementation: it works from the
+      puts them with a worker that never sees the implementation. It works from the
       task brief alone, in parallel with the implementer, and its RED run comes
       free because it starts from BASE. See "Parallel test authoring" in
       pane-driven-development. `mode: implementer` collapses it back onto the
-      implementing pane, which owns RED-GREEN-REFACTOR itself; independence
+      implementing session, which owns RED-GREEN-REFACTOR itself; independence
       then rests entirely on the reviewers auditing test code its author also
-      implemented. Either way the report names which pane wrote the tests.
+      implemented. Either way the report names which worker wrote the tests.
     role: coder
     mode: delegate
   fix-round-test-authoring:
     description: >-
       Writing or amending the covering tests for one fix round. A different
-      pane from both the implementation-round test author and the pane that
+      worker from both the implementation-round test author and the worker that
       fixed the code — otherwise a fix's tests are written by whoever just
       changed the behavior. `mode: implementer` collapses it onto the fixing
-      pane and gives that up.
+      session and gives that up.
     role: coder
     mode: delegate
   review-fixes:
     description: >-
-      Fixing review findings. Separate targets and no-profile routes return
-      to the implementing pane in rounds 1-3 and escalate to a fresh target
+      Fixing review findings. For concrete workers and no-profile routes,
+      implementer mode returns to the worker in rounds 1-3 and escalates
       in rounds 4-5. Selected-profile self-targets retain their resolved mode
       in every round, per references/profiles.md. Covering tests follow
       `fix-round-test-authoring`; the five-round cap remains unchanged.

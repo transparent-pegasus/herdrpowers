@@ -2,10 +2,10 @@
 
 This guide describes the 7-phase herdrpowers development cycle. The full cycle is driven by the `/full_cycle` workflow — or by `/strict_full_cycle`, which runs the same phases with every review gate forced on regardless of the repository's configuration; `/plan`, `/execute`, and `/execute_parallel` run structured subsets, and `/quick` runs every phase but the written plan and its review.
 
-Every phase routes work through `orchestration` and its [profiles contract](../skills/orchestration/references/profiles.md). Separate delegated targets use reset-backed Herdr panes. With a selected profile, self-target `delegate` requires fresh in-process subagents for work and reviews, even with empty reviewers; other owner-session modes permit inline work/self-review and optional subagents. Missing mandatory subagent capability is inability, never inline substitution or a passed gate. Without a profile, preserve legacy routing, independence, and unavailable-pane degradation. Workers never re-delegate.
+Every phase routes work through `orchestration` and its [profiles contract](../skills/orchestration/references/profiles.md). Apply `delegation.subagent_same_agent` before pane selection. Separate targets use reset-backed Herdr panes. With a selected profile, self-target `delegate` requires fresh in-process subagents for work and reviews, even with empty reviewers; other owner-session modes permit inline work/self-review and optional subagents. Missing mandatory subagent capability is inability, never inline substitution or a passed gate. Without a profile, preserve legacy routing, independence, and unavailable-pane degradation. Workers never re-delegate.
 
 Resolve config over shipped roles, then only present profile keys.
-Freeze modes, gates, scope, subagent fallback, and lifecycle policy. A mismatched reception pane
+Freeze modes, gates, scope, both subagent settings, and lifecycle policy. A mismatched reception pane
 always asks unused versus relay before explicit owner handoff or startup.
 Lifecycle false forbids start/exit/restart even in recovery. True lets the
 active owner start the selected composition's missing agents in idle in-scope
@@ -69,10 +69,10 @@ The active coding phase. Each task follows its frozen target and assignment mode
 
 - **The per-task cycle**:
     1. Extract the task brief to a file; delegate it with the worktree path, report path, and completion marker.
-    2. Tests follow `test-authoring`: a fresh delegated worker (reset-backed pane or profile self-target subagent) gets requirements alone in its own BASE worktree, or the implementing session owns RED-GREEN-REFACTOR. Name the writer and transport.
+    2. Tests follow `test-authoring`: a fresh delegated worker (reset-backed pane or fresh subagent per the resolved route) gets requirements alone in its own BASE worktree, or the implementing session owns RED-GREEN-REFACTOR. Name the writer and transport.
     3. Each pane writes its full report to a file and replies with status + marker. A delegated test author's commit is cherry-picked into the task worktree and run: passing is **GREEN**, failing is a finding.
     4. The owner builds a review package and runs enabled task reviews by effective target and mode, once per list entry, with **Spec Compliance** and **Task Quality** verdicts; finding triage and disagreements route through `decision-making` (`decision-maker`). Permitted owner-session self-review uses the same contract and is reported as self-review.
-    5. Critical/Important findings enter one fix loop. Separate targets and no-profile routing retain rounds 1-3 on the implementing pane and rounds 4-5 on an escalated fresh target; profile self-targets retain their mode throughout. Covering tests follow `fix-round-test-authoring`; enabled scoped re-reviews check only the fix diff. Five rounds remains the cap, followed by `decision-making` adjudication ledgered and carried to dependent tasks.
+    5. Critical/Important findings enter one fix loop. For concrete workers, `implementer` returns to the worker in rounds 1–3 and `delegate` uses fresh workers. Both escalate in rounds 4–5. Selected-profile self-targets retain their mode throughout. Covering tests follow `fix-round-test-authoring`; enabled scoped re-reviews check only the fix diff. Five rounds remains the cap, followed by `decision-making` adjudication ledgered and carried to dependent tasks.
 - **Skills**: `pane-driven-development`, `test-driven-development`, `systematic-debugging`.
 - **Routes**: read resolved assignments and profile targets; [`roles.yaml`](../skills/orchestration/roles.yaml) supplies defaults rather than this guide.
 
